@@ -14,6 +14,13 @@ def to_array(img):
     print(f"First pixel: {arr[0,0]}")
     return arr
 
+def prepare_image(img, size=(224,224)):
+    img = img.convert("RGB")
+    img = img.resize(size)
+    print(f"Prepared => Size: {img.size}, Mode: {img.mode}")
+    return img
+
 if __name__ == "__main__":
     img = load_image("test.jpg")
+    img = prepare_image(img)
     arr = to_array(img)
