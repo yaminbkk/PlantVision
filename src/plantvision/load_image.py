@@ -20,7 +20,13 @@ def prepare_image(img, size=(224,224)):
     print(f"Prepared => Size: {img.size}, Mode: {img.mode}")
     return img
 
+def normalize(arr):
+    arr = arr.astype(np.float32) / 255.0
+    print(f"Normalized => Dtype: {arr.dtype}, Min: {arr.min()}, Max: {arr.max()}")
+    return arr
+
 if __name__ == "__main__":
     img = load_image("test.jpg")
     img = prepare_image(img)
     arr = to_array(img)
+    arr = normalize(arr)
