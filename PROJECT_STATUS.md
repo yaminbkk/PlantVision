@@ -59,7 +59,8 @@ Environment on the PC (2026-12-22): done
 - PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, ultralytics 8.4.253; `torch.cuda.is_available()` = True on RTX 4070 Ti (driver CUDA 13.5).
 - `requirements.txt` pins all of these; it includes `--extra-index-url https://download.pytorch.org/whl/cu130` for torch.
 - Dataset on the PC: raw data in `datasets/raw/` (from the zip, moved from `datasets/banana` and `datasets/chili`), then `build_dataset.py` created `datasets/plantvision/` with train 830, val 102, test 107 (1,039 total) — matches the notebook.
-- Remaining: owner writes the training script.
+- Training script `src/plantvision/train.py` (owner typed it; Claude wrote the first version with owner approval, then owner rewrote it): first run done, 2 epochs, RTX 4070 Ti. Val top1_acc 0.833 → 0.892, loss 1.464 → 0.5525. Weights in `runs/classify/runs/train/weights/best.pt` (gitignored).
+- Next: commit the working state; then compare more epochs with confusion matrix and test set.
 
 Training runs on the owner's desktop PC (NVIDIA GPU); the notebook has no GPU. Workflow: write code on notebook → commit → push; on PC: `git pull` → train. Always `git pull` before working on either machine.
 
