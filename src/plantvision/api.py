@@ -1,11 +1,18 @@
 from io import BytesIO
 from fastapi import FastAPI,UploadFile,HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image,UnidentifiedImageError
 from ultralytics import YOLO
 
 MODEL_PATH = "runs/classify/runs/train-2/weights/best.pt"
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 model = YOLO(MODEL_PATH)
 
 @app.get("/health")
