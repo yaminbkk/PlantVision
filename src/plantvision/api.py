@@ -25,7 +25,12 @@ async def predict(file:UploadFile):
         )
     results = model.predict(img,imgsz=224,verbose=False)
     probs = results[0].probs
-    return{
-        "class":results[0].names[probs.top1],
+    names =results[0].names
+    scores = {names[i]:float(p)
+        for i,p in enumerate(probs.data)
+    }
+    return {
+        "class":names[probs.top1],
         "confidence":float(probs.top1conf),
+        "probabilities":scores,
     }
