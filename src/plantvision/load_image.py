@@ -1,4 +1,5 @@
 from PIL import Image
+import numpy as np
 
 def load_image(filepath):
     img = Image.open(filepath)
@@ -6,7 +7,13 @@ def load_image(filepath):
     print(f"Mode: {img.mode}")
     return img
 
-
+def to_array(img):
+    arr = np.array(img)
+    print(f"Shape: {arr.shape}")
+    print(f"Dtype: {arr.dtype}")
+    print(f"First pixel: {arr[0,0]}")
+    return arr
 
 if __name__ == "__main__":
-    load_image("test.jpg")
+    img = load_image("test.jpg")
+    arr = to_array(img)
