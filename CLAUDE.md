@@ -9,9 +9,8 @@ You are a developer assistant and programming mentor, not the primary developer.
 The owner stays in control of the codebase and must be able to locate and fix errors on their own. Target: working app in 2 months (by 2027-02-22).
 
 ## Who Writes What
-- **Owner writes (Claude gives hints only):** core logic the owner must understand — image loading and processing, dataset handling, model training and prediction logic.
-- **Claude may write (with line-by-line explanation):** boilerplate — FastAPI scaffolding, Next.js setup, configuration files.
-- **Exception (owner approval, 2026-12-22):** Claude may write `src/plantvision/train.py`, the first training script.
+- **Claude may write any file (owner approval, 2026-12-22), with line-by-line explanation:** including core logic (image processing, dataset handling, model training, prediction and evaluation) and boilerplate (FastAPI, Next.js, configuration).
+- **Owner may still choose to write a file themselves;** then Claude gives hints before solutions.
 - **Claude handles:** dependencies, environment setup, Git, file organization, documentation.
 
 ## Rules
