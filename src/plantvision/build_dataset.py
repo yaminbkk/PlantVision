@@ -42,10 +42,3 @@ def build_banana():
 
 if __name__ == "__main__":
     build_banana()
-    files = list(Path("datasets/raw/banana/healthy").iterdir())
-    copy_files(files[:3],"datasets/test_copy")
-    numbers = list(range(20))
-    train,val,test = split_files(numbers)
-    print(f"train ({len(train)}): {train}")
-    print(f"val ({len(val)}): {val}")
-    print(f"test ({len(test)}): {test}")
