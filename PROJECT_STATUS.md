@@ -9,9 +9,9 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | Week | Dates | Work | Status |
 |---|---|---|---|
 | 1 | 2026-12-22 – 12-28 | Phase 1: image fundamentals; start choosing diseases and dataset | Phase 1 done 2026-12-22 |
-| 2 | 12-29 – 2027-01-04 | Phase 2: organize dataset, check class balance | |
-| 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | |
-| 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | |
+| 2 | 12-29 – 2027-01-04 | Phase 2: organize dataset, check class balance | Done 2026-12-22 |
+| 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
+| 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
 | 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | |
 | 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | |
 | 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | |
@@ -53,26 +53,34 @@ Classes: banana_cordana, banana_healthy, banana_pestalotiopsis, banana_sigatoka,
 
 Concepts covered: pathlib, shutil, random seed and reproducibility, slicing, dict/set, nested loops, `continue`, data leakage, class imbalance, train/val/test. Bugs found: auto-imports shadowing names, missing `_` in folder name (stale folders must be deleted before rebuilding).
 
-## Next Task — Phase 3: Train first model (on the desktop PC)
-Environment on the PC (2026-12-22): done
-- Python 3.13.16 in `.venv` (created with `uv venv --python 3.13`); pillow 13.0.0, numpy 2.5.5.
-- PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, ultralytics 8.4.253; `torch.cuda.is_available()` = True on RTX 4070 Ti (driver CUDA 13.5).
-- `requirements.txt` pins all of these; it includes `--extra-index-url https://download.pytorch.org/whl/cu130` for torch.
-- Dataset on the PC: raw data in `datasets/raw/` (from the zip, moved from `datasets/banana` and `datasets/chili`), then `build_dataset.py` created `datasets/plantvision/` with train 830, val 102, test 107 (1,039 total) — matches the notebook.
-- Training script `src/plantvision/train.py` (owner typed it; Claude wrote the first version with owner approval, then owner rewrote it): first run done, 2 epochs, RTX 4070 Ti. Val top1_acc 0.833 → 0.892, loss 1.464 → 0.5525. Weights in `runs/classify/runs/train/weights/best.pt` (gitignored).
-- Next: commit the working state; then compare more epochs with confusion matrix and test set.
+### Phase 3 — First model (done 2026-12-22, on the desktop PC)
+Workflow: training runs on the desktop PC (RTX 4070 Ti); the notebook has no GPU. Always `git pull` before working on either machine.
 
-Training runs on the owner's desktop PC (NVIDIA GPU); the notebook has no GPU. Workflow: write code on notebook → commit → push; on PC: `git pull` → train. Always `git pull` before working on either machine.
+Environment:
+- Python 3.13.16 in `.venv` (`uv venv --python 3.13`; the PC's system Python is 3.14).
+- PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, ultralytics 8.4.253; `torch.cuda.is_available()` = True (driver CUDA 13.5).
+- `requirements.txt` pins all packages and has `--extra-index-url https://download.pytorch.org/whl/cu130` for torch.
 
-PC setup checklist:
-1. Install Python 3.13 (add to PATH) and Git; check `nvidia-smi` works.
-2. `git clone https://github.com/yaminbkk/PlantVision.git`, create `.venv`, `pip install -r requirements.txt`.
-3. Copy `plantvision_dataset.zip` (23 MB, on the notebook Desktop) to the PC and extract into `datasets/` → `datasets/plantvision/train|val|test`.
-4. Install PyTorch with CUDA (version must match the PC's GPU driver) and `ultralytics`; verify `torch.cuda.is_available()` is True. Then add them to requirements.txt.
-5. Owner writes the training script (YOLO classify, transfer learning) — short first run to confirm the pipeline works.
+Dataset on the PC: `plantvision_dataset.zip` holds the raw data (`banana/`, `chili/`), not the built dataset. Extract into `datasets/raw/`, then run `.venv/bin/python src/plantvision/build_dataset.py` → `datasets/plantvision/` with train 830, val 102, test 107 (matches the notebook).
+
+Scripts:
+- `src/plantvision/train.py`: `YOLO("yolo11n-cls.pt")` (transfer learning), `data=datasets/plantvision`, `imgsz=224`, `device=0`, `epochs=5`. Bugs fixed by the owner: path typo `platvision`, `projects` → `project`.
+- `src/plantvision/evaluate.py`: `model.val(split="test")` on the best weights, prints top1/top5.
+
+Results:
+- 2-epoch run: val top1 0.892 (`runs/classify/runs/train/`).
+- 5-epoch run (`runs/classify/runs/train-2/`): val top1 0.765, 0.892, 0.892, **0.902**, 0.873; val loss lowest at epoch 3 (0.341), then rising (early overfitting). `best.pt` = epoch 4 (verified top1 0.90196).
+- **Test set (107 images): top1 0.925** (99/107). top5 = 1.0 (not informative with 8 classes).
+- Confusion matrix (`runs/classify/val/confusion_matrix.svg`; columns = true class, rows = predicted): no banana↔chili confusion. Errors: banana_sigatoka → cordana 3; banana_pestalotiopsis → cordana 1, sigatoka 1; chili_healthy → leaf_curl 2; chili_yellowish → leaf_curl 1. Chili has only 10 test images per class, so 1 error = 10%.
+
+Concepts covered: epoch, train vs val loss, overfitting signs, choosing a checkpoint, why test set is separate from model selection, reading a confusion matrix, warnings vs errors (triton `_POSIX_C_SOURCE` and PIL metadata warnings are harmless).
+
+## Next Task
+Recommended: Phase 4 — FastAPI endpoint (image in, prediction out) using `runs/classify/runs/train-2/weights/best.pt`.
+Optional (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping, compare test top1 against 0.925; look at misclassified images (`val_batch*_pred.jpg`).
 
 ## Development Constraints
-See CLAUDE.md "Who Writes What". Summary: owner writes core logic (image processing, dataset, model); Claude may write boilerplate (FastAPI, Next.js, config) with permission and line-by-line explanation. Small changes, run after each change, commit when working.
+See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may write any file, with line-by-line explanation; the owner may still choose to write a file and then gets hints first. Small changes, owner runs after each change, commit when working.
 
 ## Technical Decisions
 - Start with image classification (YOLO classify), not detection: no bounding-box labelling needed.
@@ -84,7 +92,9 @@ See CLAUDE.md "Who Writes What". Summary: owner writes core logic (image process
 ## Open Issues
 - `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
 - Licenses of both Kaggle datasets not checked yet.
-- AGENTS.md still has the old rule "never implement features"; it conflicts with the updated CLAUDE.md.
+- AGENTS.md still has the old rule "never implement features"; it conflicts with CLAUDE.md (Claude may now write any file).
 - `test.jpg` (386 KB) remains in Git history (commit 0c3f631); harmless, left as is.
 - Style nits in `load_image.py`: two blank lines between functions (PEP 8), spaces after commas; consider renaming the file to `preprocess.py`.
-- Test image background is white; dataset backgrounds may bias the model — check in Phase 2.
+- Test image background is white; dataset backgrounds may bias the model — not checked yet.
+- `runs/` paths are nested (`runs/classify/runs/train-2`) because `train.py` sets `project="runs"`; harmless, could drop `project=` later.
+- Test set is small (107 images; 10 per chili class): accuracy differences of 1–3 images are not meaningful.
