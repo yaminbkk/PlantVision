@@ -37,10 +37,31 @@ Concepts covered: f-strings, default parameters, `return` vs implicit `None`, Pi
 
 Debugging done by the owner: missing `return` causing `IndexError` downstream; typo 244 vs 224; unused auto-import `from json import load`; test image committed by mistake, then untracked and added to `.gitignore`.
 
-## Next Task — Phase 2: Dataset
-1. Decide which banana and chili leaf diseases to detect (keep the class list small for v1, include a "healthy" class).
-2. Find an existing labelled dataset (Kaggle or Roboflow) instead of collecting photos.
-3. Look at the data: number of images per class, image sizes, modes, backgrounds.
+### Phase 2 — Dataset (done 2026-12-22)
+Sources (Kaggle, downloaded manually, not in Git):
+- Banana: BananaLSD `shifatearman/bananalsd`, OriginalSet only (937 images). AugmentedSet kept aside in `datasets/raw/unused/` (not used: data leakage risk).
+- Chili: `dhenyd/chili-plant-disease` (500 images, pre-split train/val/test 80/10/10). `whitefly` class dropped (pest, not a disease).
+
+Local layout: `datasets/raw/banana/`, `datasets/raw/chili/{train,val,test}/` (folders renamed: `leaf curl` → `leaf_curl`, `leaf spot` → `leaf_spot`).
+
+Owner wrote:
+- `src/plantvision/count_image.py`: `count_images(folder)` prints images per class.
+- `src/plantvision/build_dataset.py`: `split_files` (seeded shuffle, 80/10/10), `copy_files`, `build_banana` (sorted → seed 42 shuffle → cap 175 per class → split), `build_chili` (copy existing splits, prefix `chili_`, skip `whitefly`).
+
+Result `datasets/plantvision/` (YOLO classify layout), 8 classes, 1,039 images: train 830, val 102, test 107.
+Classes: banana_cordana, banana_healthy, banana_pestalotiopsis, banana_sigatoka, chili_healthy, chili_leaf_curl, chili_leaf_spot, chili_yellowish.
+
+Concepts covered: pathlib, shutil, random seed and reproducibility, slicing, dict/set, nested loops, `continue`, data leakage, class imbalance, train/val/test. Bugs found: auto-imports shadowing names, missing `_` in folder name (stale folders must be deleted before rebuilding).
+
+## Next Task — Phase 3: Train first model (on the desktop PC)
+Training runs on the owner's desktop PC (NVIDIA GPU); the notebook has no GPU. Workflow: write code on notebook → commit → push; on PC: `git pull` → train. Always `git pull` before working on either machine.
+
+PC setup checklist:
+1. Install Python 3.13 (add to PATH) and Git; check `nvidia-smi` works.
+2. `git clone https://github.com/yaminbkk/PlantVision.git`, create `.venv`, `pip install -r requirements.txt`.
+3. Copy `plantvision_dataset.zip` (23 MB, on the notebook Desktop) to the PC and extract into `datasets/` → `datasets/plantvision/train|val|test`.
+4. Install PyTorch with CUDA (version must match the PC's GPU driver) and `ultralytics`; verify `torch.cuda.is_available()` is True. Then add them to requirements.txt.
+5. Owner writes the training script (YOLO classify, transfer learning) — short first run to confirm the pipeline works.
 
 ## Development Constraints
 See CLAUDE.md "Who Writes What". Summary: owner writes core logic (image processing, dataset, model); Claude may write boilerplate (FastAPI, Next.js, config) with permission and line-by-line explanation. Small changes, run after each change, commit when working.
@@ -53,9 +74,10 @@ See CLAUDE.md "Who Writes What". Summary: owner writes core logic (image process
 - Keep datasets, model weights and test images outside Git (.gitignore covers *.pt, runs/, datasets/, test.jpg).
 
 ## Open Issues
-- Dataset and disease categories not chosen yet.
-- PyTorch and ultralytics not installed yet (needed in week 3).
-- No requirements.txt yet, so the environment is not reproducible from the repo.
+- PyTorch and ultralytics not installed yet (install on the PC; requirements.txt has only pillow and numpy).
+- Dataset is not in Git: the PC needs the zip (or `datasets/raw` + `build_dataset.py`, which is reproducible via seed 42).
+- `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
+- Licenses of both Kaggle datasets not checked yet.
 - AGENTS.md still has the old rule "never implement features"; it conflicts with the updated CLAUDE.md.
 - `test.jpg` (386 KB) remains in Git history (commit 0c3f631); harmless, left as is.
 - Style nits in `load_image.py`: two blank lines between functions (PEP 8), spaces after commas; consider renaming the file to `preprocess.py`.
