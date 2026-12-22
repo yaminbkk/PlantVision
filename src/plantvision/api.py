@@ -1,6 +1,6 @@
 from io import BytesIO
-from fastapi import FastAPI,UploadFile
-from PIL import Image
+from fastapi import FastAPI,UploadFile,HTTPException
+from PIL import Image,UnidentifiedImageError
 from ultralytics import YOLO
 
 MODEL_PATH = "runs/classify/runs/train-2/weights/best.pt"
@@ -16,7 +16,13 @@ def health():
 @app.post("/predict")
 async def predict(file:UploadFile):
     data = await file.read()
-    img = Image.open(BytesIO(data)).convert("RGB")
+    try:
+        img = Image.open(BytesIO(data)).convert("RGB")
+    except UnidentifiedImageError:
+        raise HTTPException(
+            status_code=400,
+            detail="File is not a valid image",
+        )
     results = model.predict(img,imgsz=224,verbose=False)
     probs = results[0].probs
     return{
