@@ -11,6 +11,7 @@ The owner stays in control of the codebase and must be able to locate and fix er
 ## Who Writes What
 - **Owner writes (Claude gives hints only):** core logic the owner must understand — image loading and processing, dataset handling, model training and prediction logic.
 - **Claude may write (with line-by-line explanation):** boilerplate — FastAPI scaffolding, Next.js setup, configuration files.
+- **Exception (owner approval, 2026-12-22):** Claude may write `src/plantvision/train.py`, the first training script.
 - **Claude handles:** dependencies, environment setup, Git, file organization, documentation.
 
 ## Rules

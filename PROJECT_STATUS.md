@@ -54,6 +54,13 @@ Classes: banana_cordana, banana_healthy, banana_pestalotiopsis, banana_sigatoka,
 Concepts covered: pathlib, shutil, random seed and reproducibility, slicing, dict/set, nested loops, `continue`, data leakage, class imbalance, train/val/test. Bugs found: auto-imports shadowing names, missing `_` in folder name (stale folders must be deleted before rebuilding).
 
 ## Next Task — Phase 3: Train first model (on the desktop PC)
+Environment on the PC (2026-12-22): done
+- Python 3.13.16 in `.venv` (created with `uv venv --python 3.13`); pillow 13.0.0, numpy 2.5.5.
+- PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, ultralytics 8.4.253; `torch.cuda.is_available()` = True on RTX 4070 Ti (driver CUDA 13.5).
+- `requirements.txt` pins all of these; it includes `--extra-index-url https://download.pytorch.org/whl/cu130` for torch.
+- Dataset on the PC: raw data in `datasets/raw/` (from the zip, moved from `datasets/banana` and `datasets/chili`), then `build_dataset.py` created `datasets/plantvision/` with train 830, val 102, test 107 (1,039 total) — matches the notebook.
+- Remaining: owner writes the training script.
+
 Training runs on the owner's desktop PC (NVIDIA GPU); the notebook has no GPU. Workflow: write code on notebook → commit → push; on PC: `git pull` → train. Always `git pull` before working on either machine.
 
 PC setup checklist:
@@ -74,8 +81,6 @@ See CLAUDE.md "Who Writes What". Summary: owner writes core logic (image process
 - Keep datasets, model weights and test images outside Git (.gitignore covers *.pt, runs/, datasets/, test.jpg).
 
 ## Open Issues
-- PyTorch and ultralytics not installed yet (install on the PC; requirements.txt has only pillow and numpy).
-- Dataset is not in Git: the PC needs the zip (or `datasets/raw` + `build_dataset.py`, which is reproducible via seed 42).
 - `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
 - Licenses of both Kaggle datasets not checked yet.
 - AGENTS.md still has the old rule "never implement features"; it conflicts with the updated CLAUDE.md.
