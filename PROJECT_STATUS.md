@@ -12,7 +12,7 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | 2 | 12-29 – 2027-01-04 | Phase 2: organize dataset, check class balance | Done 2026-12-22 |
 | 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
 | 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
-| 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | |
+| 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Code done 2026-12-22 |
 | 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | |
 | 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | |
 | 8 | 02-09 – 02-22 | Buffer, README, demo | |
@@ -75,8 +75,21 @@ Results:
 
 Concepts covered: epoch, train vs val loss, overfitting signs, choosing a checkpoint, why test set is separate from model selection, reading a confusion matrix, warnings vs errors (triton `_POSIX_C_SOURCE` and PIL metadata warnings are harmless).
 
+### Phase 4 — FastAPI endpoint (code done 2026-12-22, on the desktop PC)
+`src/plantvision/api.py` (commits 1b2bbc4, 73c524b, b1186f9, 4a192fe):
+- Loads `runs/classify/runs/train-2/weights/best.pt` once at startup (relative path: run uvicorn from the project root).
+- `GET /health` → `{"status": "ok"}`.
+- `POST /predict` (multipart `file`): Pillow opens the bytes and converts to RGB, `model.predict(imgsz=224)`, returns `class`, `confidence` and `probabilities` for all 8 classes.
+- Non-image upload → HTTP 400 "File is not a valid image" (`UnidentifiedImageError`).
+- CORS allows `http://localhost:3000` (Next.js dev server), methods GET and POST.
+- Dependencies pinned: fastapi 0.168.4, uvicorn 0.58.0, python-multipart 0.0.37.
+
+Run: `uvicorn src.plantvision.api:app --reload`, then test at `http://127.0.0.1:8000/docs`.
+The notebook cannot run the API yet: `best.pt` is not in Git; copy it from the PC to the same path.
+
 ## Next Task
-Recommended: Phase 4 — FastAPI endpoint (image in, prediction out) using `runs/classify/runs/train-2/weights/best.pt`.
+Recommended: Phase 5 — Next.js upload and result pages that call `POST /predict`.
+Before that: confirm a manual `/docs` test on the PC (one image per crop and one non-image file); not yet recorded.
 Optional (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping, compare test top1 against 0.925; look at misclassified images (`val_batch*_pred.jpg`).
 
 ## Development Constraints
