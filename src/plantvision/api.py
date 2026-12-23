@@ -16,9 +16,9 @@ app.add_middleware(
 model = YOLO(MODEL_PATH)
 
 @app.get("/health")
+def health(): return {"status": "ok"}
 
-def health():
-    return {"status": "ok"}
+
 
 @app.post("/predict")
 async def predict(file:UploadFile):
