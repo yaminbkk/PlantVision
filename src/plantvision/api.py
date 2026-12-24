@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image,UnidentifiedImageError
 from ultralytics import YOLO
 
-MODEL_PATH = "runs/classify/runs/train-2/weights/best.pt"
+MODEL_PATH = "runs/classify/runs/train/weights/best.pt"
 
 app = FastAPI()
 app.add_middleware(
