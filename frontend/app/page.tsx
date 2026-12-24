@@ -3,6 +3,16 @@
 import { useState } from "react";
 
 type Result = {class: string; confidence: number}
+const LABELS: Record<string, string> = {
+  banana_cordana: "กล้วย: โรคใบจุดคอร์ดานา",
+  banana_healthy: "กล้วย: ใบปกติ",
+  banana_pestalotiopsis: "กล้วย: โรคใบจุดเพสทาโลทิออปซิส",
+  banana_sigatoka: "กล้วย: โรคใบจุดซิกาโตกา",
+  chili_healthy: "พริก: ใบปกติ",
+  chili_leaf_curl: "พริก: อาการใบหงิก",
+  chili_leaf_spot: "พริก: อาการใบจุด",
+  chili_yellowish: "พริก: อาการใบเหลือง",
+};
 
 export default function Home() {
   const [file ,setFile] = useState<File | null>(null);
@@ -44,7 +54,7 @@ export default function Home() {
         {file && <p>{file.name}</p>}
         {preview && <img src={preview} alt="Selected leaf" width={300}/>}
         {file && <button onClick={handlePredict}>Predict</button>}
-        {result && <p>{result.class}:{(result.confidence * 100).toFixed(1)}%</p>}
+        {result && <p>{LABELS[result.class] ?? result.class}:{(result.confidence * 100).toFixed(1)}%</p>}
         {error && <p>{error}</p>}
     </main>
   )
