@@ -13,8 +13,8 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
 | 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
 | 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Done; manual /docs test passed 2026-12-24 |
-| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | |
-| 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | |
+| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | Upload and result page working 2026-12-24; no image preview or styling yet |
+| 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | Frontend calls /predict (2026-12-24) |
 | 8 | 02-09 – 02-22 | Buffer, README, demo | |
 
 ## Completed
@@ -96,7 +96,7 @@ Run: `uvicorn src.plantvision.api:app --reload`, then test at `http://127.0.0.1:
 
 ## Next Task
 Recommended: Phase 5 — Next.js upload and result pages that call `POST /predict`.
-Step 1: file input in `frontend/app/page.tsx` that shows the chosen file name (still the default page).
+Optional Phase 5 polish in `frontend/app/page.tsx`: image preview, styling, readable disease names. Run API and `npm.cmd run dev` together.
 Optional (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping, compare test top1 against 0.925; look at misclassified images (`val_batch*_pred.jpg`).
 
 ## Development Constraints
