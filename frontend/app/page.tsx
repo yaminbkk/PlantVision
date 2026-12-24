@@ -9,6 +9,7 @@ export default function Home() {
 
   const [result, setResult] = useState<Result | null>(null);
   const [error,setError] = useState("");
+  const [preview, setPreview] = useState("");
 
   async function handlePredict(){
     if (!file) return;
@@ -34,10 +35,14 @@ export default function Home() {
         type="file"
         accept="image/*"
         onChange={(event) => {
-        setFile(event.target.files?.[0] ?? null);
+        const selected = event.target.files?.[0] ?? null;
+        setFile(selected);
+        if (preview) URL.revokeObjectURL(preview);
+        setPreview(selected ? URL.createObjectURL(selected) : "");
         setResult(null);
-        setError("")}}/>
+        setError("");}}/>
         {file && <p>{file.name}</p>}
+        {preview && <img src={preview} alt="Selected leaf" width={300}/>}
         {file && <button onClick={handlePredict}>Predict</button>}
         {result && <p>{result.class}:{(result.confidence * 100).toFixed(1)}%</p>}
         {error && <p>{error}</p>}
