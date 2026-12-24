@@ -6,6 +6,6 @@ model.train(
     data ="datasets/plantvision",
     epochs = 5,
     imgsz=224,
-    device=0,
+    device="cpu",
     project="runs",
 )
