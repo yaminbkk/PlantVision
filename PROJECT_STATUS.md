@@ -12,7 +12,7 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | 2 | 12-29 – 2027-01-04 | Phase 2: organize dataset, check class balance | Done 2026-12-22 |
 | 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
 | 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
-| 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Code done 2026-12-22 |
+| 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Done; manual /docs test passed 2026-12-24 |
 | 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | |
 | 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | |
 | 8 | 02-09 – 02-22 | Buffer, README, demo | |
@@ -77,7 +77,7 @@ Concepts covered: epoch, train vs val loss, overfitting signs, choosing a checkp
 
 ### Phase 4 — FastAPI endpoint (code done 2026-12-22, on the desktop PC)
 `src/plantvision/api.py` (commits 1b2bbc4, 73c524b, b1186f9, 4a192fe):
-- Loads `runs/classify/runs/train-2/weights/best.pt` once at startup (relative path: run uvicorn from the project root).
+- Loads `models/best.pt` once at startup (relative path: run uvicorn from the project root).
 - `GET /health` → `{"status": "ok"}`.
 - `POST /predict` (multipart `file`): Pillow opens the bytes and converts to RGB, `model.predict(imgsz=224)`, returns `class`, `confidence` and `probabilities` for all 8 classes.
 - Non-image upload → HTTP 400 "File is not a valid image" (`UnidentifiedImageError`).
@@ -85,11 +85,18 @@ Concepts covered: epoch, train vs val loss, overfitting signs, choosing a checkp
 - Dependencies pinned: fastapi 0.168.4, uvicorn 0.58.0, python-multipart 0.0.37.
 
 Run: `uvicorn src.plantvision.api:app --reload`, then test at `http://127.0.0.1:8000/docs`.
-The notebook cannot run the API yet: `best.pt` is not in Git; copy it from the PC to the same path.
+
+### Notebook-only setup (2026-12-24)
+- The desktop PC is no longer used; PC steps in Phase 3 are history.
+- `.venv` has CPU builds: torch 2.14.1+cpu, torchvision 0.29.1+cpu, ultralytics 8.4.253.
+- `train.py` picks GPU or CPU automatically. CPU training, 5 epochs: about 105 s, best val top1 0.912 (epoch 3); test set not evaluated for this model.
+- `models/best.pt` is a copy of `runs/classify/runs/train/weights/best.pt` (not in Git).
+- Manual `/docs` test: a pestalotiopsis test image predicted correctly; `README.md` upload returned HTTP 400.
+- PowerShell blocks `npm.ps1`: use `npm.cmd run dev`.
 
 ## Next Task
 Recommended: Phase 5 — Next.js upload and result pages that call `POST /predict`.
-Before that: confirm a manual `/docs` test on the PC (one image per crop and one non-image file); not yet recorded.
+Step 1: file input in `frontend/app/page.tsx` that shows the chosen file name (still the default page).
 Optional (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping, compare test top1 against 0.925; look at misclassified images (`val_batch*_pred.jpg`).
 
 ## Development Constraints
@@ -103,6 +110,7 @@ See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may wr
 - Keep datasets, model weights and test images outside Git (.gitignore covers *.pt, runs/, datasets/, test.jpg).
 
 ## Open Issues
+- `requirements.txt` still pins the CUDA (cu130) torch builds; installing it on the notebook would fetch the wrong build.
 - `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
 - Licenses of both Kaggle datasets not checked yet.
 - AGENTS.md still has the old rule "never implement features"; it conflicts with CLAUDE.md (Claude may now write any file).
