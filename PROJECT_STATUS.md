@@ -104,7 +104,17 @@ Written by Claude at the owner's request; the owner still has to review and expl
 - 20-epoch training: val top1 0.922 vs 0.912 for 5 epochs (one image), overfitting after about epoch 10; kept the 5-epoch model.
 - Phone test: `npm.cmd run build`, then `npm.cmd run start`, open `http://<notebook Wi-Fi IP>:3000`. Not yet tried on a real phone.
 
+### Dataset v2 and second model (2026-12-25)
+Problem: online banana photos were predicted as chili. Cause: all banana training images were close-ups, while most chili images showed whole plants.
+- `download_datasets.py` → `datasets/raw/extra/`; `build_v2.py` → `datasets/plantvision_v2/` (train 1,370, val 220, test 232). `datasets/plantvision/` is unchanged.
+- `build_v2.py` drops near-duplicate images across splits. 13 of the 107 original test images had a copy in train/val, so the old 0.935 was somewhat too high.
+- `compare_models.py SPLIT MODEL...` scores each image source separately.
+- Trained 20 epochs (`runs/classify/runs/train-3`). Test, old → new model: original 100 → 102 of 107; Ethiopia whole banana leaves 0 → 69 of 72; Tanzania 16 → 18 of 18; COLD chili 23 → 31 of 35.
+- `models/best.pt` is the new model; the old one is `models/best_v1.pt` (neither is in Git).
+- No new images yet for cordana, pestalotiopsis, leaf curl or yellowish; whole-leaf banana photos exist only for healthy and sigatoka.
+
 ## Next Task
+Waiting for Wi-Fi (about 9 GB, all CC BY 4.0): Mendeley `hzttvh774g` (cordana, sigatoka, healthy), Mendeley `wzc6r6w5w5` (leaf curl, healthy), Zenodo 23322122 (yellow; only 5 infected plants, split by plant). No new source found for pestalotiopsis.
 Test on a real phone with photos taken outside the dataset.
 Recommended (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping; choose the model by val top1, then compare its test top1 against the 0.935 baseline; look at misclassified images (`val_batch*_pred.jpg`).
 Run API and `npm.cmd run dev` together.
