@@ -13,7 +13,7 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
 | 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
 | 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Done; manual /docs test passed 2026-12-24 |
-| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | Upload and result page working 2026-12-24, with image preview and Thai disease names; no styling yet |
+| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | Upload and result page working 2026-12-24, with image preview and Thai disease names; app-like mobile UI done 2026-12-25 |
 | 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | Frontend calls /predict (2026-12-24) |
 | 8 | 02-09 – 02-22 | Buffer, README, demo | |
 
@@ -95,9 +95,19 @@ Run: `uvicorn src.plantvision.api:app --reload`, then test at `http://127.0.0.1:
 - Manual `/docs` test: a pestalotiopsis test image predicted correctly; `README.md` upload returned HTTP 400.
 - PowerShell blocks `npm.ps1`: use `npm.cmd run dev`.
 
+### Phase 5 — Mobile UI (2026-12-25)
+Written by Claude at the owner's request; the owner still has to review and explain it back.
+- `frontend/app/page.tsx`: photo, analyze and result states; camera via `<input capture="environment">`.
+- `ResultPanel.tsx` (result, top 3 scores, warning below 60%), `diseases.ts` (Thai names), `icons.tsx` (SVG), `page.module.css`, colors in `globals.css`.
+- `next.config.ts` forwards `/api/*` to FastAPI on port 8000, so the page no longer needs CORS.
+- `manifest.ts` and icons for "Add to Home Screen".
+- 20-epoch training: val top1 0.922 vs 0.912 for 5 epochs (one image), overfitting after about epoch 10; kept the 5-epoch model.
+- Phone test: `npm.cmd run build`, then `npm.cmd run start`, open `http://<notebook Wi-Fi IP>:3000`. Not yet tried on a real phone.
+
 ## Next Task
+Test on a real phone with photos taken outside the dataset.
 Recommended (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping; choose the model by val top1, then compare its test top1 against the 0.935 baseline; look at misclassified images (`val_batch*_pred.jpg`).
-Optional: style `frontend/app/page.tsx`. Run API and `npm.cmd run dev` together.
+Run API and `npm.cmd run dev` together.
 
 ## Development Constraints
 See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may write any file, with line-by-line explanation; the owner may still choose to write a file and then gets hints first. Small changes, owner runs after each change, commit when working.
@@ -110,6 +120,8 @@ See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may wr
 - Keep datasets, model weights and test images outside Git (.gitignore covers *.pt, runs/, datasets/, test.jpg).
 
 ## Open Issues
+- `api.py` ignores EXIF orientation, so some phone photos reach the model rotated (fix: `ImageOps.exif_transpose`).
+- GitHub Pages cannot run the `/api` forwarding or FastAPI; deployment needs a separate backend host.
 - `requirements.txt` still pins the CUDA (cu130) torch builds; installing it on the notebook would fetch the wrong build.
 - `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
 - Licenses of both Kaggle datasets not checked yet.
