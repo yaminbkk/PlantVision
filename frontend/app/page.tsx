@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./page.module.css"
 
 type Result = {class: string; confidence: number}
 const LABELS: Record<string, string> = {
@@ -39,8 +40,9 @@ export default function Home() {
 
 
   return (
-    <main>
-      <h1>PlantVision</h1>
+    <main className={styles.main}>
+      <h1 className={styles.title}>🌿 PlantVision</h1>
+      <p>ตรวจโรคใบกล้วยและใบพริกจากรูปถ่าย</p>
       <input
         type="file"
         accept="image/*"
