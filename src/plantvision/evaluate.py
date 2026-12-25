@@ -1,13 +1,13 @@
 from ultralytics import YOLO
 
-model = YOLO("runs/classify/runs/train-2/weights/best.pt")
+model = YOLO("models/best.pt")
 
 results = model.val(
-    data = "datasets/plantvision",
-    split = "test",
+    data="datasets/plantvision",
+    split="test",
     imgsz=224,
-    device=0,
+    device="cpu",
 )
 
-print("test top1:",results.top1)
-print("test top5:",results.top5)
+print("test top1:", results.top1)
+print("test top5:", results.top5)
