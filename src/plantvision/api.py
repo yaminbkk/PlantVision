@@ -1,7 +1,8 @@
 from io import BytesIO
-from fastapi import FastAPI,UploadFile,HTTPException
+
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image,UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 from ultralytics import YOLO
 
 MODEL_PATH = "models/best.pt"
@@ -15,13 +16,14 @@ app.add_middleware(
 )
 model = YOLO(MODEL_PATH)
 
-@app.get("/health")
-def health(): return {"status": "ok"}
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.post("/predict")
-async def predict(file:UploadFile):
+async def predict(file: UploadFile):
     data = await file.read()
     try:
         img = Image.open(BytesIO(data)).convert("RGB")
@@ -30,14 +32,12 @@ async def predict(file:UploadFile):
             status_code=400,
             detail="File is not a valid image",
         )
-    results = model.predict(img,imgsz=224,verbose=False)
+    results = model.predict(img, imgsz=224, verbose=False)
     probs = results[0].probs
-    names =results[0].names
-    scores = {names[i]:float(p)
-        for i,p in enumerate(probs.data)
-    }
+    names = results[0].names
+    scores = {names[i]: float(p) for i, p in enumerate(probs.data)}
     return {
-        "class":names[probs.top1],
-        "confidence":float(probs.top1conf),
-        "probabilities":scores,
+        "class": names[probs.top1],
+        "confidence": float(probs.top1conf),
+        "probabilities": scores,
     }
