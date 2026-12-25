@@ -28,7 +28,7 @@ export default function Home() {
     const form = new FormData();
     form.append("file", file)
     try {
-      const response = await fetch("http://127.0.0.1:8000/predict", {method:"POST",body:form,})
+      const response = await fetch("/api/predict", {method:"POST",body:form,})
       const data = await response.json();
       if (response.ok) setResult(data);
       else setError(data.detail);
