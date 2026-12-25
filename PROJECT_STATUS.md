@@ -13,7 +13,7 @@ Target: working app in 2 months, by 2027-02-22 (plan set 2026-12-22).
 | 3 | 01-05 – 01-11 | Phase 3: install PyTorch + ultralytics, train first model | Done 2026-12-22 |
 | 4 | 01-12 – 01-18 | Improve model; learn accuracy and confusion matrix | Confusion matrix read 2026-12-22; model improvement not started |
 | 5 | 01-19 – 01-25 | Phase 4: FastAPI endpoint (image in, prediction out) | Done; manual /docs test passed 2026-12-24 |
-| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | Upload and result page working 2026-12-24; no image preview or styling yet |
+| 6 | 01-26 – 02-01 | Phase 5: Next.js upload and result pages | Upload and result page working 2026-12-24, with image preview and Thai disease names; no styling yet |
 | 7 | 02-02 – 02-08 | Connect frontend to backend, fix bugs | Frontend calls /predict (2026-12-24) |
 | 8 | 02-09 – 02-22 | Buffer, README, demo | |
 
@@ -89,15 +89,15 @@ Run: `uvicorn src.plantvision.api:app --reload`, then test at `http://127.0.0.1:
 ### Notebook-only setup (2026-12-24)
 - The desktop PC is no longer used; PC steps in Phase 3 are history.
 - `.venv` has CPU builds: torch 2.14.1+cpu, torchvision 0.29.1+cpu, ultralytics 8.4.253.
-- `train.py` picks GPU or CPU automatically. CPU training, 5 epochs: about 105 s, best val top1 0.912 (epoch 3); test set not evaluated for this model.
+- `train.py` picks GPU or CPU automatically. CPU training, 5 epochs: about 105 s, best val top1 0.912 (epoch 3).
+- **Baseline for `models/best.pt` on the test set (2026-12-25): top1 0.935** (100/107), top5 1.0. One image more than the PC model (0.925), not a meaningful difference. `evaluate.py` now loads `models/best.pt` with `device="cpu"`.
 - `models/best.pt` is a copy of `runs/classify/runs/train/weights/best.pt` (not in Git).
 - Manual `/docs` test: a pestalotiopsis test image predicted correctly; `README.md` upload returned HTTP 400.
 - PowerShell blocks `npm.ps1`: use `npm.cmd run dev`.
 
 ## Next Task
-Recommended: Phase 5 — Next.js upload and result pages that call `POST /predict`.
-Optional Phase 5 polish in `frontend/app/page.tsx`: image preview, styling, readable disease names. Run API and `npm.cmd run dev` together.
-Optional (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping, compare test top1 against 0.925; look at misclassified images (`val_batch*_pred.jpg`).
+Recommended (Week 4): improve the model — try `yolo11s-cls.pt` or more epochs with early stopping; choose the model by val top1, then compare its test top1 against the 0.935 baseline; look at misclassified images (`val_batch*_pred.jpg`).
+Optional: style `frontend/app/page.tsx`. Run API and `npm.cmd run dev` together.
 
 ## Development Constraints
 See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may write any file, with line-by-line explanation; the owner may still choose to write a file and then gets hints first. Small changes, owner runs after each change, commit when working.
