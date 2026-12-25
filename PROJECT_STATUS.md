@@ -120,7 +120,7 @@ See CLAUDE.md "Who Writes What". Since 2026-12-22 (owner approval) Claude may wr
 - Keep datasets, model weights and test images outside Git (.gitignore covers *.pt, runs/, datasets/, test.jpg).
 
 ## Open Issues
-- `api.py` ignores EXIF orientation, so some phone photos reach the model rotated (fix: `ImageOps.exif_transpose`).
+- EXIF rotation of phone photos needs no code in `api.py`: Ultralytics applies it to PIL inputs (tested 2026-12-25, identical result for upright and EXIF-rotated copies). Recheck if ultralytics is changed.
 - GitHub Pages cannot run the `/api` forwarding or FastAPI; deployment needs a separate backend host.
 - `requirements.txt` still pins the CUDA (cu130) torch builds; installing it on the notebook would fetch the wrong build.
 - `build_dataset.py` does not clear `datasets/plantvision` before rebuilding; stale folders remain if class names change (owner's follow-up: `shutil.rmtree`).
