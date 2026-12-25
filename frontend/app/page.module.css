@@ -1,14 +1,279 @@
-.main {
+/* App frame: header, photo, feedback, thumb-reach actions */
+.app {
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 24px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  color: var(--primary);
+}
+
+.header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Photo */
+.stage,
+.stageSmall {
+  position: relative;
+  flex: 1 0 280px;
+  margin: 0 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--stage);
+  color: var(--on-stage);
+}
+
+.stageSmall {
+  flex: 0 0 34dvh;
+}
+
+.stage img,
+.stageSmall img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
   text-align: center;
 }
 
-.title {
+.empty svg {
+  margin-bottom: 16px;
+  stroke-width: 1;
+}
+
+.empty h2 {
+  font-size: 1.5rem;
+}
+
+.empty p {
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+/* Light band sweeping the photo while the model runs */
+.scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 30%, rgb(255 255 255 / 45%) 50%, transparent 70%);
+  animation: scan 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(50%); }
+}
+
+/* Feedback */
+.feedback {
+  min-height: 53px; /* one line of text, so the photo does not jump */
+  padding: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.error,
+.notice {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notice {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: rise 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+.healthy,
+.diseased {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.healthy {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.diseased {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.healthy svg,
+.diseased svg {
+  flex-shrink: 0;
+}
+
+.result h2 {
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+
+.result h3 {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+
+.scores {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.scores li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+
+.percent {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--primary-soft);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: left;
+}
+
+/* Actions stay at the bottom edge, inside thumb reach */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--background);
+}
+
+.primary,
+.secondary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms, transform 150ms;
+}
+
+.primary {
+  grid-column: 1 / -1;
+  min-height: 60px;
+  background: var(--primary);
+  color: var(--card);
+  font-size: 1.125rem;
+}
+
+.secondary {
+  background: var(--card);
   color: var(--primary);
+}
+
+/* Camera on its own row: let the remaining button fill the width */
+label.primary + .secondary {
+  grid-column: 1 / -1;
+}
+
+/* Touch screens keep :hover after a tap, so limit it to real pointers */
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .secondary:hover {
+    background: var(--primary-soft);
+  }
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.98);
+}
+
+.primary:disabled,
+.actions label:has(input:disabled) {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* Invisible but focusable, so the label works with a keyboard */
+.actions input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.primary:focus-visible,
+.actions label:has(input:focus-visible) {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan,
+  .result {
+    animation: none;
+  }
 }
